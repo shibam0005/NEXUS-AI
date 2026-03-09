@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS AI - Futuristic Graphics Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Particle Background -->
+    <canvas id="particles"></canvas>
+    
+    <!-- Scan Line Overlay -->
+    <div class="scanlines"></div>
+    
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <span class="logo-text">NEXUS</span>
+            <span class="logo-ai">AI</span>
+        </div>
+        <nav class="nav">
+            <a href="#generator" class="nav-link active">Generator</a>
+            <a href="#gallery" class="nav-link">Gallery</a>
+            <a href="#featured" class="nav-link">Featured</a>
+            <a href="#about" class="nav-link">About</a>
+        </nav>
+        <div class="header-controls">
+            <div class="api-status" id="apiStatus">⚠️ API Not Configured</div>
+            <button class="settings-btn" id="settingsBtn" title="API Settings">⚙️</button>
+            <button class="theme-toggle" id="themeToggle">
+                <span class="toggle-icon">◈</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Settings Panel -->
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-content">
+            <div class="settings-header">
+                <h2>⚙️ API Configuration</h2>
+                <button class="close-settings" id="closeSettings">✕</button>
+            </div>
+            <p class="settings-desc">Connect your AI API to generate real images</p>
+            
+            <div class="provider-select">
+                <label class="provider-option">
+                    <input type="radio" name="apiProvider" value="openai" checked>
+                    <span class="provider-info">
+                        <strong>OpenAI DALL-E 3</strong>
+                        <small>Most advanced, best quality</small>
+                    </span>
+                </label>
+                <label class="provider-option">
+                    <input type="radio" name="apiProvider" value="stability">
+                    <span class="provider-info">
+                        <strong>Stability AI</strong>
+                        <small>Fast, open source models</small>
+                    </span>
+                </label>
+            </div>
+            
+            <div class="api-key-input">
+                <label>API Key:</label>
+                <input type="password" id="apiKeyInput" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxx">
+                <small>Your API key is stored locally and never sent to our servers</small>
+            </div>
+            
+            <button class="save-settings-btn" id="saveSettings">Save Configuration</button>
+            
+            <div class="api-help">
+                <h4>How to get an API key:</h4>
+                <p><strong>OpenAI:</strong> Visit <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com/api-keys</a></p>
+                <p><strong>Stability AI:</strong> Visit <a href="https://platform.stability.ai/" target="_blank">platform.stability.ai</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                <span class="title-line">Create</span>
+                <span class="title-line gradient-text">Futuristic</span>
+                <span class="title-line">Masterpieces</span>
+            </h1>
+            <p class="hero-subtitle">AI-powered generation of unique graphics, logos, and digital art</p>
+        </div>
+        
+        <!-- Generation Panel -->
+        <div class="generator-panel" id="generator">
+            <div class="panel-header">
+                <h2><span class="icon">◈</span> AI Generator</h2>
+            </div>
+            
+            <!-- Type Selector -->
+            <div class="type-selector">
+                <button class="type-btn active" data-type="logo">
+                    <span class="type-icon">◇</span>
+                    <span class="type-label">Logo</span>
+                </button>
+                <button class="type-btn" data-type="graphics">
+                    <span class="type-icon">▣</span>
+                    <span class="type-label">Graphics</span>
+                </button>
+                <button class="type-btn" data-type="art">
+                    <span class="type-icon">◈</span>
+                    <span class="type-label">Art</span>
+                </button>
+            </div>
+            
+            <!-- Prompt Input -->
+            <div class="prompt-section">
+                <label class="input-label">Describe your vision</label>
+                <div class="prompt-input-wrapper">
+                    <textarea 
+                        id="promptInput" 
+                        class="prompt-input" 
+                        placeholder="Describe your image... (e.g., 'An aggressive lion mascot logo with neon cyberpunk colors')"
+                        maxlength="500"
+                    ></textarea>
+                    <div class="char-counter"><span id="charCount">0</span>/500</div>
+                </div>
+            </div>
+            
+            <!-- Style Presets -->
+            <div class="style-section">
+                <label class="input-label">Style</label>
+                <div class="style-grid">
+                    <button class="style-btn active" data-style="cyberpunk">Cyberpunk</button>
+                    <button class="style-btn" data-style="realistic">Realistic</button>
+                    <button class="style-btn" data-style="abstract">Abstract</button>
+                    <button class="style-btn" data-style="minimalist">Minimalist</button>
+                    <button class="style-btn" data-style="vintage">Vintage</button>
+                    <button class="style-btn" data-style="watercolor">Watercolor</button>
+                    <button class="style-btn" data-style="3d-render">3D Render</button>
+                    <button class="style-btn" data-style="anime">Anime</button>
+                </div>
+            </div>
+            
+            <!-- Parameters -->
+            <div class="params-section">
+                <div class="param-group">
+                    <label class="param-label">
+                        <span>Images</span>
+                        <span class="param-value" id="batchValue">4</span>
+                    </label>
+                    <input type="range" id="batchCount" class="param-slider" min="1" max="4" value="4">
+                </div>
+                <div class="param-group">
+                    <label class="param-label">
+                        <span>Resolution</span>
+                    </label>
+                    <select id="resolution" class="param-select">
+                        <option value="512">512 × 512</option>
+                        <option value="1024" selected>1024 × 1024</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Generate Button -->
+            <button class="generate-btn" id="generateBtn">
+                <span class="btn-text">◈ Generate Images</span>
+                <span class="btn-glow"></span>
+            </button>
+            
+            <p class="generation-info">Press Enter to generate • Configure API key first</p>
+        </div>
+    </section>
+
+    <!-- Results Gallery -->
+    <section class="gallery-section" id="gallery">
+        <div class="section-header">
+            <h2><span class="icon">◇</span> Generated Works</h2>
+            <p class="section-desc">Your AI-created masterpieces</p>
+        </div>
+        
+        <div class="gallery-controls">
+            <button class="gallery-btn" id="clearGallery">
+                <span>✕</span> Clear All
+            </button>
+        </div>
+        
+        <div class="gallery-grid" id="galleryGrid">
+            <div class="gallery-placeholder">
+                <div class="placeholder-icon">◈</div>
+                <p>Your AI-generated images will appear here</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Works -->
+    <section class="featured-section" id="featured">
+        <div class="section-header">
+            <h2><span class="icon">▣</span> Featured Masterpieces</h2>
+            <p class="section-desc">AI-generated art showcase</p>
+        </div>
+        
+        <div class="featured-carousel" id="featuredCarousel">
+            <div class="carousel-track" id="carouselTrack"></div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about-section" id="about">
+        <div class="about-content">
+            <h2><span class="icon">◈</span> About NEXUS AI</h2>
+            <p>NEXUS AI connects to powerful AI image generation APIs to create stunning, unique graphics based on your prompts. Configure your API key to get started!</p>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Real AI Images</h3>
+                    <p>Powered by DALL-E 3 & Stable Diffusion</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">◇</div>
+                    <h3>8 Styles</h3>
+                    <p>Cyberpunk, realistic, anime & more</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">▣</div>
+                    <h3>High Quality</h3>
+                    <p>Up to 1024x1024 resolution</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">◈</div>
+                    <h3>Batch Generate</h3>
+                    <p>Create up to 4 images at once</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-logo">
+                <span class="logo-text">NEXUS</span>
+                <span class="logo-ai">AI</span>
+            </div>
+            <p class="footer-text">© 2024 NEXUS AI - Futuristic Graphics Generator</p>
+        </div>
+    </footer>
+
+    <!-- Image Modal -->
+    <div class="modal" id="imageModal">
+        <button class="modal-close" id="modalClose">✕</button>
+        <img class="modal-image" id="modalImage" src="" alt="Generated">
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
+
